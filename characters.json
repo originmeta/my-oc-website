@@ -1,0 +1,16 @@
+[
+  {
+    "name": "星辰守望者",
+    "description": "来自遥远星系的神秘守护者，掌握星辰之力，保护着宇宙的平衡。拥有银色的长发和散发着微光的皮肤。",
+    "image": "https://example.com/star-guardian.jpg",
+    "created": "2023-05-12",
+    "creator": "星空漫游者"
+  },
+  {
+    "name": "暗影猎手",
+    "description": "游走于黑暗与光明之间的猎人，擅长追踪和消灭暗影生物。武器是一把可以吸收光线的特殊弓箭。",
+    "image": "https://example.com/shadow-hunter.jpg",
+    "created": "2023-07-24",
+    "creator": "夜影"
+  }
+]

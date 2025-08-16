@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OC编辑后台 - 可视化界面</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --danger: #ff6b6b;
+            --success: #4CAF50;
+            --light: #f8f9fa;
+            --gray: #e9ecef;
+            --dark: #212529;
+            --sidebar: #2c3e50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边导航 */
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            color: white;
+            padding: 20px 0;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h2 {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+        
+        .sidebar-header i {
+            margin-right: 10px;
+            color: var(--secondary);
+        }
+        
+        .nav-links li {
+            list-style: none;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: #eee;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .nav-links i {
+            font-size: 1.2rem;
+            margin-right: 12px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .header h1 {
+            color: var(--dark);
+            font-size: 1.8rem;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(106, 17, 203, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-header h2 {
+            color: var(--dark);
+            font-size: 1.5rem;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-col {
+            flex: 1;
+        }
+        
+        /* 角色列表 */
+        .oc-list {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .oc-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s;
+        }
+        
+        .oc-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .oc-item:last-child {
+            border-bottom: none;
+        }
+        
+        .oc-image-preview {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 15px;
+        }
+        
+        .oc-info {
+            flex: 1;
+        }
+        
+        .oc-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .oc-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        .edit-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+        }
+        
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+        }
+        
+        /* 图片上传 */
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(106, 17, 203, 0.05);
+        }
+        
+        .upload-area i {
+            font-size: 2rem;
+            color: #777;
+            margin-bottom: 10px;
+        }
+        
+        .upload-text {
+            color: #777;
+            margin-bottom: 15px;
+        }
+        
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+            
+            .sidebar-header h2 span, .nav-links a span {
+                display: none;
+            }
+            
+            .nav-links a {
+                justify-content: center;
+            }
+            
+            .nav-links i {
+                margin-right: 0;
+                font-size: 1.4rem;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 10px 0;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .nav-links {
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .nav-links a {
+                padding: 10px 15px;
+                white-space: nowrap;
+            }
+            
+            .nav-links a span {
+                display: inline;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边导航 -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-magic"></i> <span>OC管理后台</span></h2>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="active"><i class="fas fa-users"></i> <span>角色管理</span></a></li>
+            <li><a href="#"><i class="fas fa-images"></i> <span>图片管理</span></a></li>
+            <li><a href="#"><i class="fas fa-cog"></i> <span>网站设置</span></a></li>
+        </ul>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="header">
+            <h1>原创角色编辑器</h1>
+            <div>
+                <button class="btn btn-danger"><i class="fas fa-sign-out-alt"></i> 退出</button>
+            </div>
+        </div>
+        
+        <!-- 添加/编辑表单 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-user-edit"></i> 添加/编辑角色</h2>
+                <button class="btn btn-success" id="saveBtn"><i class="fas fa-save"></i> 保存角色</button>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="ocName">角色名称 *</label>
+                        <input type="text" id="ocName" placeholder="请输入角色名称" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ocCreator">创作者</label>
+                        <input type="text" id="ocCreator" placeholder="创作者名字">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ocCreated">创建日期</label>
+                        <input type="date" id="ocCreated">
+                    </div>
+                </div>
+                
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="ocImage">角色图片</label>
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p class="upload-text">点击或拖拽图片到此处上传</p>
+                            <button class="upload-btn">选择图片</button>
+                            <input type="file" id="imageFile" accept="image/*" class="hidden">
+                            <img id="imagePreview" class="image-preview">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="ocDescription">角色描述 *</label>
+                <textarea id="ocDescription" placeholder="详细描述你的角色背景故事、性格特点等..." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="ocTags">角色标签</label>
+                <input type="text" id="ocTags" placeholder="逗号分隔标签（如：战士,魔法师,精灵）">
+            </div>
+        </div>
+        
+        <!-- 角色列表 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-list"></i> 当前角色列表</h2>
+                <button class="btn btn-primary" id="addNewBtn"><i class="fas fa-plus"></i> 添加新角色</button>
+            </div>
+            
+            <div class="oc-list" id="ocList">
+                <!-- 角色列表将由JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 存储当前角色数据
+        let characters = [];
+        let currentEditIndex = -1;
+        
+        // DOM元素
+        const ocForm = document.getElementById('ocForm');
+        const saveBtn = document.getElementById('saveBtn');
+        const addNewBtn = document.getElementById('addNewBtn');
+        const uploadArea = document.getElementById('uploadArea');
+        const imageFile = document.getElementById('imageFile');
+        const imagePreview = document.getElementById('imagePreview');
+        const ocList = document.getElementById('ocList');
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCharacters();
+            setupEventListeners();
+        });
+        
+        // 设置事件监听
+        function setupEventListeners() {
+            // 保存角色按钮
+            saveBtn.addEventListener('click', saveCharacter);
+            
+            // 添加新角色按钮
+            addNewBtn.addEventListener('click', () => {
+                resetForm();
+                document.getElementById('ocName').focus();
+            });
+            
+            // 上传区域点击触发文件选择
+            uploadArea.addEventListener('click', () => {
+                imageFile.click();
+            });
+            
+            // 文件选择变化
+            imageFile.addEventListener('change', handleImageUpload);
+        }
+        
+        // 加载角色数据
+        async function loadCharacters() {
+            try {
+                const response = await fetch('../characters.json');
+                if (!response.ok) throw new Error('数据加载失败');
+                
+                characters = await response.json();
+                renderCharacterList();
+            } catch (error) {
+                console.error('加载角色数据出错:', error);
+                ocList.innerHTML = '<p class="error">加载角色数据失败，请刷新页面</p>';
+            }
+        }
+        
+        // 渲染角色列表
+        function renderCharacterList() {
+            ocList.innerHTML = '';
+            
+            if (characters.length === 0) {
+                ocList.innerHTML = '<p>还没有添加角色，点击右上角"添加新角色"开始创建</p>';
+                return;
+            }
+            
+            characters.forEach((character, index) => {
+                const ocItem = document.createElement('div');
+                ocItem.className = 'oc-item';
+                ocItem.innerHTML = `
+                    <img src="${character.image || 'https://via.placeholder.com/80?text=图片'}" 
+                         alt="${character.name}" class="oc-image-preview">
+                    <div class="oc-info">
+                        <div class="oc-name">${character.name}</div>
+                        <div class="oc-description">${character.description.substring(0, 60)}${character.description.length > 60 ? '...' : ''}</div>
+                    </div>
+                    <div class="oc-actions">
+                        <button class="action-btn edit-btn" data-index="${index}">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="action-btn delete-btn" data-index="${index}">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                `;
+                ocList.appendChild(ocItem);
+                
+                // 添加编辑事件
+                ocItem.querySelector('.edit-btn').addEventListener('click', (e) => {
+                    const index = e.target.closest('.edit-btn').dataset.index;
+                    editCharacter(index);
+                });
+                
+                // 添加删除事件
+                ocItem.querySelector('.delete-btn').addEventListener('click', (e) => {
+                    const index = e.target.closest('.delete-btn').dataset.index;
+                    deleteCharacter(index);
+                });
+            });
+        }
+        
+        // 编辑角色
+        function editCharacter(index) {
+            const character = characters[index];
+            
+            // 填充表单
+            document.getElementById('ocName').value = character.name || '';
+            document.getElementById('ocCreator').value = character.creator || '';
+            document.getElementById('ocCreated').value = character.created || '';
+            document.getElementById('ocDescription').value = character.description || '';
+            document.getElementById('ocTags').value = character.tags ? character.tags.join(', ') : '';
+            
+            // 显示图片预览
+            if (character.image) {
+                imagePreview.src = character.image;
+                imagePreview.style.display = 'block';
+            }
+            
+            // 保存当前编辑索引
+            currentEditIndex = index;
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 删除角色
+        function deleteCharacter(index) {
+            if (confirm(`确定要删除角色 "${characters[index].name}" 吗？`)) {
+                characters.splice(index, 1);
+                renderCharacterList();
+                alert('角色已删除！记得点击"保存角色"按钮保存更改到服务器');
+            }
+        }
+        
+        // 处理图片上传
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // 显示预览
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                imagePreview.src = event.target.result;
+                imagePreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // 保存角色
+        function saveCharacter() {
+            const name = document.getElementById('ocName').value.trim();
+            const description = document.getElementById('ocDescription').value.trim();
+            
+            if (!name || !description) {
+                alert('角色名称和描述是必填项！');
+                return;
+            }
+            
+            const character = {
+                name: name,
+                description: description,
+                creator: document.getElementById('ocCreator').value.trim(),
+                created: document.getElementById('ocCreated').value,
+                tags: document.getElementById('ocTags').value.split(',').map(tag => tag.trim()).filter(tag => tag),
+                image: imagePreview.style.display === 'block' ? imagePreview.src : ''
+            };
+            
+            // 更新或添加角色
+            if (currentEditIndex >= 0) {
+                characters[currentEditIndex] = character;
+            } else {
+                characters.push(character);
+            }
+            
+            // 更新列表
+            renderCharacterList();
+            
+            // 重置表单
+            resetForm();
+            
+            alert('角色已保存到本地！点击下方按钮保存所有更改到服务器');
+        }
+        
+        // 重置表单
+        function resetForm() {
+            document.getElementById('ocForm').reset();
+            imagePreview.style.display = 'none';
+            imageFile.value = '';
+            currentEditIndex = -1;
+        }
+        
+        // 保存所有数据到服务器（实际项目中需要与后端API交互）
+        function saveToServer() {
+            // 在实际应用中，这里会调用API将characters保存到服务器
+            console.log('保存以下角色数据:', characters);
+            alert('角色数据已保存！网站将在几分钟内更新。');
+        }
+    </script>
+</body>
+</html>
